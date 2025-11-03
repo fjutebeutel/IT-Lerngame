@@ -5,66 +5,87 @@ const LinuxPermissionsDiagram: React.FC = () => {
         <svg width="100%" height="200" viewBox="0 0 400 200" className="bg-gray-900/50 rounded-lg p-4">
             <style>
                 {`
-                .perm-char { font-family: monospace; font-size: 20px; font-weight: bold; transition: all 0.5s ease-in-out; }
-                .container { animation: apply-chmod 4s infinite alternate; }
-                @keyframes apply-chmod {
-                    0%, 20% { /* initial state */ }
-                    80%, 100% { /* final state */ }
-                }
-
-                /* This animation is CSS-only but complex. A simple hover/failover state is used for robustness. */
-                .u-w, .u-x, .g-r, .g-x, .o-x { transition: fill 0.5s; }
-                .g-w, .o-r, .o-w { transition: fill 0.5s; }
-
-                /* Start state (e.g., 644) */
-                .container-anim:not(:hover) .u-x { fill: #4B5563; }
-                .container-anim:not(:hover) .g-w, .container-anim:not(:hover) .g-x { fill: #4B5563; }
-                .container-anim:not(:hover) .o-w, .container-anim:not(:hover) .o-x { fill: #4B5563; }
-
-                /* End state (751) - also used for hover */
-                .container-anim .u-r, .container-anim .u-w, .container-anim .u-x { fill: #6EE7B7; }
-                .container-anim .g-r, .container-anim .g-x { fill: #FDBA74; }
-                .container-anim .g-w { fill: #4B5563; }
-                .container-anim .o-x { fill: #F87171; }
-                .container-anim .o-r, .container-anim .o-w { fill: #4B5563; }
-
-                .command { animation: typing 4s infinite alternate; }
+                .perm-char { font-family: monospace; font-size: 20px; font-weight: bold; }
+                .command-text { stroke-dasharray: 150; stroke-dashoffset: 150; animation: typing 8s ease-in-out infinite; }
+                
                 @keyframes typing {
-                    0%, 20% { stroke-dashoffset: 150; }
-                    80%, 100% { stroke-dashoffset: 0; }
+                    0% { stroke-dashoffset: 150; }
+                    40% { stroke-dashoffset: 0; }
+                    60% { stroke-dashoffset: 0; }
+                    100% { stroke-dashoffset: 150; }
                 }
+
+                .state-644, .state-751 {
+                    animation: swap-states 8s steps(1, end) infinite;
+                }
+                .state-751 {
+                    visibility: hidden;
+                    animation-name: swap-states-inverse;
+                }
+
+                @keyframes swap-states {
+                    0%, 49% { visibility: visible; }
+                    50%, 100% { visibility: hidden; }
+                }
+                @keyframes swap-states-inverse {
+                    0%, 49% { visibility: hidden; }
+                    50%, 100% { visibility: visible; }
+                }
+
                 `}
             </style>
 
-            <g className="container-anim">
-                <text x="200" y="30" textAnchor="middle" fill="#9CA3AF" fontSize="14">Datei: script.sh</text>
-                
-                {/* Permissions Display */}
-                <g transform="translate(60, 80)">
+            <text x="200" y="30" textAnchor="middle" fill="#9CA3AF" fontSize="14">Datei: script.sh</text>
+            
+            {/* Permissions Display */}
+            <g transform="translate(60, 80)">
+                {/* State 644: rw-r--r-- */}
+                <g className="state-644">
                     {/* User */}
-                    <text className="perm-char u-r" x="0" y="0">r</text>
-                    <text className="perm-char u-w" x="20" y="0">w</text>
-                    <text className="perm-char u-x" x="40" y="0">x</text>
+                    <text className="perm-char" fill="#6EE7B7" x="0" y="0">r</text>
+                    <text className="perm-char" fill="#6EE7B7" x="20" y="0">w</text>
+                    <text className="perm-char" fill="#4B5563" x="40" y="0">-</text>
+                    <text x="20" y="30" textAnchor="middle" fill="#6EE7B7" fontSize="12">User (6)</text>
+
+                    {/* Group */}
+                    <text className="perm-char" fill="#FDBA74" x="90" y="0">r</text>
+                    <text className="perm-char" fill="#4B5563" x="110" y="0">-</text>
+                    <text className="perm-char" fill="#4B5563" x="130" y="0">-</text>
+                    <text x="110" y="30" textAnchor="middle" fill="#FDBA74" fontSize="12">Group (4)</text>
+
+                    {/* Others */}
+                    <text className="perm-char" fill="#F87171" x="180" y="0">r</text>
+                    <text className="perm-char" fill="#4B5563" x="200" y="0">-</text>
+                    <text className="perm-char" fill="#4B5563" x="220" y="0">-</text>
+                    <text x="200" y="30" textAnchor="middle" fill="#F87171" fontSize="12">Others (4)</text>
+                </g>
+
+                {/* State 751: rwxr-x--x */}
+                <g className="state-751">
+                     {/* User */}
+                    <text className="perm-char" fill="#6EE7B7" x="0" y="0">r</text>
+                    <text className="perm-char" fill="#6EE7B7" x="20" y="0">w</text>
+                    <text className="perm-char" fill="#6EE7B7" x="40" y="0">x</text>
                     <text x="20" y="30" textAnchor="middle" fill="#6EE7B7" fontSize="12">User (7)</text>
 
                     {/* Group */}
-                    <text className="perm-char g-r" x="90" y="0">r</text>
-                    <text className="perm-char g-w" x="110" y="0">-</text>
-                    <text className="perm-char g-x" x="130" y="0">x</text>
+                    <text className="perm-char" fill="#FDBA74" x="90" y="0">r</text>
+                    <text className="perm-char" fill="#4B5563" x="110" y="0">-</text>
+                    <text className="perm-char" fill="#FDBA74" x="130" y="0">x</text>
                     <text x="110" y="30" textAnchor="middle" fill="#FDBA74" fontSize="12">Group (5)</text>
 
                     {/* Others */}
-                    <text className="perm-char o-r" x="180" y="0">-</text>
-                    <text className="perm-char o-w" x="200" y="0">-</text>
-                    <text className="perm-char o-x" x="220" y="0">x</text>
+                    <text className="perm-char" fill="#4B5563" x="180" y="0">-</text>
+                    <text className="perm-char" fill="#4B5563" x="200" y="0">-</text>
+                    <text className="perm-char" fill="#F87171" x="220" y="0">x</text>
                     <text x="200" y="30" textAnchor="middle" fill="#F87171" fontSize="12">Others (1)</text>
                 </g>
-
-                {/* Command */}
-                <text x="200" y="150" textAnchor="middle" fill="white" fontSize="16" fontFamily="monospace">
-                    $ <tspan className="command" strokeDasharray="150" strokeDashoffset="150">chmod 751 script.sh</tspan>
-                </text>
             </g>
+
+            {/* Command */}
+            <text x="200" y="150" textAnchor="middle" fill="white" fontSize="16" fontFamily="monospace">
+                $ <tspan className="command-text">chmod 751 script.sh</tspan>
+            </text>
         </svg>
     );
 };

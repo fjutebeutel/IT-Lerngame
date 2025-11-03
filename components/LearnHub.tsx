@@ -28,6 +28,8 @@ import ActiveDirectoryDiagram from './diagrams/ActiveDirectoryDiagram';
 import RbacDiagram from './diagrams/RbacDiagram';
 import PowerShellPipelineDiagram from './diagrams/PowerShellPipelineDiagram';
 import Ipv6SubnettingDiagram from './diagrams/Ipv6SubnettingDiagram';
+import WiresharkDiagram from './diagrams/WiresharkDiagram';
+import PortsTable from './diagrams/PortsTable';
 
 
 interface LearnHubProps {
@@ -64,6 +66,8 @@ const diagramComponents: { [key: string]: React.FC } = {
     RbacDiagram,
     PowerShellPipelineDiagram,
     Ipv6SubnettingDiagram,
+    WiresharkDiagram,
+    PortsTable,
 };
 
 const renderBlock = (block: ContentBlock, index: number) => {
@@ -103,7 +107,7 @@ const LearnHub: React.FC<LearnHubProps> = ({ topics, onBack }) => {
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-gray-900 text-white">
        <button onClick={onBack} className="absolute top-4 left-4 text-cyan-400 hover:text-cyan-300 transition-colors flex items-center gap-2 z-20 md:hidden">
-            <svg xmlns="http://www.w.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
             </svg>
             Zurück
