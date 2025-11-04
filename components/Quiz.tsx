@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { QuizQuestion, Topic } from '../types';
+import { QuizQuestion, Topic, DiagramBlock } from '../types';
 import { getHintForQuestion } from '../services/geminiService';
 import FiftyFiftyIcon from './icons/FiftyFiftyIcon';
 import HintIcon from './icons/HintIcon';
@@ -21,7 +21,23 @@ const Quiz: React.FC<QuizProps> = ({ topic, questions, onComplete }) => {
   const [isHintLoading, setIsHintLoading] = useState(false);
 
   const currentQuestion = useMemo(() => questions[currentQuestionIndex], [questions, currentQuestionIndex]);
-  // FIX: Icon is now a direct property of topic.
+
+  // Find the diagram for the topic to use as a visual aid.
+  const diagramBlock = useMemo(() => {
+    if (topic.id === 'subnetting') {
+      // For the subnetting quiz, specifically select the BinaryConversionDiagram.
+      const specificDiagram = topic.contentBlocks.find(
+        block => block.type === 'diagram' && (block as DiagramBlock).Diagram.name === 'BinaryConversionDiagram'
+      );
+      return specificDiagram as DiagramBlock | undefined;
+    }
+    // For all other topics, find the first available diagram.
+    return topic.contentBlocks.find(block => block.type === 'diagram') as DiagramBlock | undefined;
+  }, [topic]);
+
+  const DiagramComponent = diagramBlock?.Diagram;
+  const isSubnettingQuizWithDiagram = topic.id === 'subnetting' && !!DiagramComponent;
+
   const { Icon } = topic;
   const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
 
@@ -88,7 +104,7 @@ const Quiz: React.FC<QuizProps> = ({ topic, questions, onComplete }) => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-4">
+    <div className="min-h-screen flex items-center justify-center p-4 sm:p-8 lg:gap-8">
       <div className="w-full max-w-3xl relative">
         <div className="absolute top-[-80px] w-full">
             <div className="h-2 w-full bg-gray-700 rounded-full">
@@ -143,6 +159,23 @@ const Quiz: React.FC<QuizProps> = ({ topic, questions, onComplete }) => {
           </div>
         )}
       </div>
+      
+      {DiagramComponent && (
+        <div className={`hidden lg:flex flex-col flex-shrink-0 ${isSubnettingQuizWithDiagram ? 'w-96' : 'w-64'} bg-gray-800/60 backdrop-blur-sm border border-gray-700 rounded-xl shadow-2xl p-3 transition-opacity duration-500 animate-fade-in`}>
+          <h4 className="text-xs font-bold text-cyan-400 mb-2 text-center uppercase tracking-wider">Visuelle Hilfe</h4>
+          <div className="w-full h-auto overflow-hidden rounded-md bg-gray-900">
+            <DiagramComponent />
+          </div>
+        </div>
+      )}
+
+      <style>{`
+        @keyframes fade-in {
+            0% { opacity: 0; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .animate-fade-in { animation: fade-in 0.5s ease-out forwards; }
+      `}</style>
     </div>
   );
 };
